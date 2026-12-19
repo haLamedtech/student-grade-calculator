@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Grade Calculator</title>
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--bg:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eaf1ff,#f8fafc);color:var(--ink);min-height:100vh;padding:24px}
+main{max-width:760px;margin:0 auto}
+header{text-align:center;margin:18px 0 26px}
+header .icon{font-size:42px}
+h1{margin:8px 0;font-size:clamp(27px,5vw,38px)}
+header p{color:var(--muted);margin:0}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 30px #1e3a8a12}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+input{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb20}
+.full{grid-column:1/-1}
+button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%;margin-top:20px}
+.secondary{background:#e8eefc;color:#1d4ed8}
+.result{display:none;margin-top:20px;padding:20px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe}
+.result h2{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:white;border-radius:10px;padding:12px;text-align:center}
+.stat small{display:block;color:var(--muted);margin-bottom:5px}
+.stat strong{font-size:22px}
+.status{font-weight:700;margin:14px 0 0}
+.error{display:none;color:#b91c1c;background:#fef2f2;padding:12px;border-radius:9px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
+@media(max-width:560px){body{padding:14px}.card{padding:18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="icon">🎓</div><h1>Student Grade Calculator</h1><p>Enter your marks and calculate your total, average, grade, and result.</p></header>
+<section class="card">
+<form id="gradeForm">
+<div class="grid">
+<div class="full"><label for="studentName">Student name (optional)</label><input id="studentName" type="text" placeholder="Enter student name" maxlength="80"></div>
+<div><label for="subject1">Subject 1 ( /100)</label><input id="subject1" type="number" min="0" max="100" step="0.01" placeholder="e.g. 85" required></div>
+<div><label for="subject2">Subject 2 ( /100)</label><input id="subject2" type="number" min="0" max="100" step="0.01" placeholder="e.g. 76" required></div>
+<div><label for="subject3">Subject 3 ( /100)</label><input id="subject3" type="number" min="0" max="100" step="0.01" placeholder="e.g. 90" required></div>
+<div><label for="subject4">Subject 4 ( /100)</label><input id="subject4" type="number" min="0" max="100" step="0.01" placeholder="e.g. 68" required></div>
+<div><label for="subject5">Subject 5 ( /100)</label><input id="subject5" type="number" min="0" max="100" step="0.01" placeholder="e.g. 81" required></div>
+</div>
+<div class="error" id="errorBox" role="alert"></div>
+<button class="primary" type="submit">Calculate Grade</button>
+</form>
+<div class="result" id="resultBox" aria-live="polite">
+<h2 id="studentHeading">Your Result</h2>
+<div class="stats">
+<div class="stat"><small>Total</small><strong id="total">0</strong><small>/ 500</small></div>
+<div class="stat"><small>Average</small><strong id="average">0%</strong></div>
+<div class="stat"><small>Grade</small><strong id="grade">-</strong></div>
+</div>
+<p class="status" id="status"></p>
+<button class="secondary" id="resetButton" type="button" style="margin-top:15px">Clear and Start Again</button>
+</div>
+</section>
+<footer>Student Grade Calculator · Built with HTML, CSS and JavaScript</footer>
+</main>
+<script>
+const form=document.getElementById('gradeForm');
+const errorBox=document.getElementById('errorBox');
+const resultBox=document.getElementById('resultBox');
+form.addEventListener('submit',function(event){
+ event.preventDefault();
+ const ids=['subject1','subject2','subject3','subject4','subject5'];
+ const marks=ids.map(id=>Number(document.getElementById(id).value));
+ if(marks.some((mark,i)=>document.getElementById(ids[i]).value===''||!Number.isFinite(mark)||mark<0||mark>100)){
+   errorBox.textContent='Please enter a mark from 0 to 100 for every subject.';
+   errorBox.style.display='block';resultBox.style.display='none';return;
+ }
+ errorBox.style.display='none';
+ const total=marks.reduce((sum,mark)=>sum+mark,0);
+ const average=total/marks.length;
+ let grade;
+ if(average>=90) grade='A+';
+ else if(average>=80) grade='A';
+ else if(average>=70) grade='B';
+ else if(average>=60) grade='C';
+ else if(average>=50) grade='D';
+ else grade='F';
+ document.getElementById('total').textContent=Number(total.toFixed(2)).toString();
+ document.getElementById('average').textContent=average.toFixed(2)+'%';
+ document.getElementById('grade').textContent=grade;
+ const name=document.getElementById('studentName').value.trim();
+ document.getElementById('studentHeading').textContent=name?name+"'s Result":"Your Result";
+ document.getElementById('status').textContent=average>=50?'Result: PASS':'Result: FAIL — keep practicing and try again.';
+ document.getElementById('status').style.color=average>=50?'#166534':'#b91c1c';
+ resultBox.style.display='block';
+});
+document.getElementById('resetButton').addEventListener('click',function(){
+ form.reset();resultBox.style.display='none';errorBox.style.display='none';
+});
+</script>
+</body>
+</html>
